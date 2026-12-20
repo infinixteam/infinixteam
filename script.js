@@ -7,3 +7,12 @@ document.querySelectorAll('[data-title]').forEach(el=>{const act=()=>show(el.dat
 document.getElementById('toTop').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.getElementById('toBottom').addEventListener('click',()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'}));document.getElementById('year').textContent=new Date().getFullYear();
 
 const welcome=document.getElementById('welcomeToast');document.getElementById('welcomeClose').addEventListener('click',()=>welcome.classList.add('hide'));setTimeout(()=>welcome.classList.add('hide'),9000);
+
+// Scroll progress and gentle reveal choreography
+const progress=document.getElementById('scrollProgress');
+function updateProgress(){const max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max>0?(scrollY/max)*100:0)+'%'}
+addEventListener('scroll',updateProgress,{passive:true});updateProgress();
+document.querySelectorAll('.section-head,.about-grid,.team-grid,.goals-intro,.goal-card,.project-feature,.mini-card,.experience-intro,.exp-card,.robot-banner').forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=(i%4)*75+'ms'});
+const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+// Tiny pointer parallax for the hero's floating technology scene
+const hero=document.querySelector('.hero');if(hero&&matchMedia('(pointer:fine)').matches){hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;const stage=hero.querySelector('.logo-stage');if(stage)stage.style.transform=`translate(${x*10}px,${y*8}px)`});hero.addEventListener('pointerleave',()=>{const stage=hero.querySelector('.logo-stage');if(stage)stage.style.transform=''})}
